@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { AppState, Profile, Theme } from '../engine/types';
 import { persona, triggerPlans } from '../engine/persona';
 import { dependence } from '../engine/dependence';
-import { insights, INSIGHT_MIN } from '../engine/insights';
+import { bestTool, insights, INSIGHT_MIN } from '../engine/insights';
 import { TRIGGERS } from '../engine/labels';
 import { date, dateTime, duration, num } from '../engine/format';
 import { ms } from '../engine/time';
@@ -12,6 +12,7 @@ import { removeSlip, saveProfile } from '../state/actions';
 import { saveBackup } from '../state/ics';
 import { Choice, Sheet } from '../ui/kit';
 import { Sources } from './Home';
+import { TOOL_NAMES } from './Crisis';
 import { AboutSheet } from './About';
 import { BodyStep, HabitStep, PastStep, TriggerStep, WhenStep, WhoStep, WhyStep } from './steps';
 
@@ -25,6 +26,7 @@ export function Me({ st, now }: { st: AppState; now: Date }) {
   const who = persona(p);
   const dep = dependence(p);
   const ins = insights(st, now);
+  const tool = bestTool(st);
   const [edit, setEdit] = useState<number | null>(null);
   const [letter, setLetter] = useState(st.letter);
   const [wipe, setWipe] = useState(false);
@@ -82,6 +84,7 @@ export function Me({ st, now }: { st: AppState; now: Date }) {
                   {ins.lastWeek > 0 && ins.thisWeek <= ins.lastWeek - 2 ? ` Bu hafta ${ins.thisWeek}, geçen hafta ${ins.lastWeek}: azalıyor.` : ''}
                 </p>
                 <Hours hours={ins.hours} peak={ins.peakHour!} />
+                {tool && <p>En çok işine yarayan: <b>{TOOL_NAMES[tool.tool]}</b>, {tool.wins} krizi onunla atlattın. Kriz ekranı onunla açılıyor.</p>}
                 {ins.topTrigger && <p className="note">{TRIGGERS[ins.topTrigger].plan}</p>}
               </>
             ) : (

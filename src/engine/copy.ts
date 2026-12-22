@@ -6,6 +6,7 @@ import { persona, type Pattern } from './persona';
 import { MOTIVES, TRIGGERS } from './labels';
 import { hash } from './rng';
 import { smokeClouds } from './health';
+import { specialDay } from './sky';
 
 const HELLO = { sabah: 'Günaydın', ogle: 'Merhaba', aksam: 'İyi akşamlar', gece: 'İyi geceler' };
 
@@ -40,6 +41,8 @@ export function dailyLine(st: AppState, now: Date): string {
   const clouds = smokeClouds(st, now).left;
   if (phase === 'hazirlik') return 'Fidanın hazır. O güne kadar evi ve kendini hazırla.';
   if (s.sinceLast < 1 && s.slipped > 0) return 'O sigara geride kaldı. Ağacın yerinde duruyor, sen de.';
+  const special = specialDay(now);
+  if (special) return special;
   if (part === 'sabah' && s.days < 60) return MORNING[who.pattern];
   if (part === 'gece') return 'Bir gün daha dumansız bitti. Uyku da iyileşmenin parçası.';
   switch (phase) {

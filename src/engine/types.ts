@@ -43,7 +43,7 @@ export interface Slip {
   trigger?: Trigger;
 }
 
-export type Tool = 'cini' | 'nefes' | 'sebep' | 'plan';
+export type Tool = 'cini' | 'dizme' | 'nefes' | 'ufle' | 'sebep' | 'plan';
 
 export interface Craving {
   id: string;
@@ -95,6 +95,20 @@ export interface Attempt {
   xp?: number;
 }
 
+/** Kuş postası: sevdiklerinden ya da kendinden gelen mektup */
+export interface Letter {
+  id: string;
+  from: string;
+  text: string;
+  at: string;
+  /** Zor bir anda açılsın diye mühürlü */
+  sealed: boolean;
+  /** Kendine yazılan mektubun geleceği gün */
+  openAt?: string;
+  openedAt?: string;
+  self?: boolean;
+}
+
 export type Theme = 'auto' | 'light' | 'dark';
 
 export interface AppState {
@@ -110,5 +124,8 @@ export interface AppState {
   attempts: Attempt[];
   seen: string[];
   prep: string[];
+  letters: Letter[];
+  /** Son görülen yenilik duyurusu */
+  news: number;
   theme: Theme;
 }

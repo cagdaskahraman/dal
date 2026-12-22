@@ -90,3 +90,6 @@ export function smokeClouds(st: AppState, now: Date): { left: number; total: num
   const first = healthStatus(st, now).filter((h) => h.m.hours <= Y);
   return { left: first.filter((h) => !h.done).length, total: first.length };
 }
+
+/** Bırakıştan `hours` saat sonra gökte kalan duman. Kaydı olmayan (davetle görülen) ağaç için. */
+export const smokeTotal = (hours: number) => HEALTH.filter((h) => h.hours <= Y && h.hours > hours).length;

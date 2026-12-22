@@ -1,4 +1,6 @@
 import type { Species } from '../engine/persona';
+import type { Season } from '../engine/sky';
+import { drawGround } from './sky';
 import { generate, openSlots, pickFruits, shown, SPEC, type TreeShape } from './generate';
 
 export const INK = {
@@ -16,6 +18,7 @@ export interface TreeOpts {
   tulips: number;
   /** Ağacın kaplayabileceği yükseklik oranı: üstteki yazıya yer bırakır */
   room?: number;
+  season?: Season;
   /** 0-1: açılış canlandırması */
   reveal: number;
 }
@@ -166,14 +169,35 @@ function limb(c: Ctx, pts: [number, number][], frac: number, w0: number, w1: num
 
 const TULIP_FILL = [INK.coral, INK.white, INK.turqLight];
 
-export function drawTree(c: Ctx, w: number, h: number, o: TreeOpts, shape: TreeShape = generate(o.seed, o.species)) {
-  const spec = SPEC[o.species];
-  const g = o.growth * (0.55 + 0.45 * o.reveal);
+/** Ağaç birimlerinden sahne pikseline geçiş */
+export function layout(shape: TreeShape, w: number, h: number, g: number, room = 0.8) {
   const ground = h * 0.9;
-  const full = Math.min((h * (o.room ?? 0.8)) / shape.top, (w * 0.47) / shape.half);
+  const full = Math.min((h * room) / shape.top, (w * 0.47) / shape.half);
   const scale = full * (0.4 + 0.6 * Math.pow(g, 0.8));
   const cx = w / 2;
   const px = ([x, y]: [number, number]): [number, number] => [cx + x * scale, ground - y * scale];
+  return { ground, scale, cx, px };
+}
+
+/** Kuşların konacağı dallar: görünen, birbirinden uzak yerler. Fidan küçükse toprağa konarlar. */
+export function perches(shape: TreeShape, w: number, h: number, g: number, room: number | undefined, n: number): { x: number; y: number; flip: boolean }[] {
+  const { px, ground, cx } = layout(shape, w, h, g, room);
+  const out: { x: number; y: number; flip: boolean }[] = [];
+  const gap = Math.min(w, h) * 0.15;
+  for (const b of shape.branches.filter((k) => k.depth === 1 && shown(k, g) >= 1).sort((a, k) => a.t - k.t)) {
+    if (out.length >= n) return out;
+    const [x, y] = px(b.pts[Math.round((b.pts.length - 1) * 0.72)]);
+    if (x < w * 0.1 || x > w * 0.9 || y > ground - h * 0.1 || out.some((o) => Math.hypot(o.x - x, o.y - y) < gap)) continue;
+    out.push({ x, y, flip: x > cx });
+  }
+  for (let i = 0; out.length < n; i++) out.push({ x: cx + (i % 2 ? 1 : -1) * w * (0.2 + Math.floor(i / 2) * 0.13), y: ground, flip: i % 2 === 0 });
+  return out;
+}
+
+export function drawTree(c: Ctx, w: number, h: number, o: TreeOpts, shape: TreeShape = generate(o.seed, o.species)) {
+  const spec = SPEC[o.species];
+  const g = o.growth * (0.55 + 0.45 * o.reveal);
+  const { ground, scale, cx, px } = layout(shape, w, h, g, o.room);
   const thick = 0.5 + 0.5 * g;
 
   // Toprak: iki sıra dalga
@@ -185,6 +209,7 @@ export function drawTree(c: Ctx, w: number, h: number, o: TreeOpts, shape: TreeS
   c.moveTo(0, ground);
   c.lineTo(w, ground);
   c.stroke();
+  if (o.season) drawGround(c, w, ground, h, o.season, o.seed);
 
   const frac = shape.branches.map((b) => shown(b, g));
 
@@ -252,7 +277,7 @@ export function drawTree(c: Ctx, w: number, h: number, o: TreeOpts, shape: TreeS
   }
 
   // Çenek yaprakları: ilk çiçek açana kadar fidan boş kalmasın
-  if (o.count < 3) {
+  if (o.count < 3 && g < 0.4) {
     const [x, y] = px(trunk[7]);
     leaf(c, x, y, base * 2.6, base * 0.8, -0.95, INK.leaf, INK.deep);
     leaf(c, x, y, base * 2.6, base * 0.8, 0.95, INK.leaf, INK.deep);

@@ -1,4 +1,6 @@
 import { drawTree, INK } from './draw';
+import { drawSky } from './sky';
+import { skyFor } from '../engine/sky';
 import { foliage, generate, growthOf } from './generate';
 import type { SceneProps } from './TreeScene';
 import { download } from '../state/ics';
@@ -11,13 +13,14 @@ export async function shareTree(p: SceneProps, title: string, sub: string): Prom
   cv.height = H;
   const c = cv.getContext('2d')!;
   await document.fonts.ready;
-  c.fillStyle = INK.cobalt;
-  c.fillRect(0, 0, W, H);
+  const at = p.at ?? new Date();
+  const sky = skyFor(at);
+  drawSky(c, W, H, sky, { seed: p.seed, stars: p.stars ?? 0, hour: at.getHours() + at.getMinutes() / 60 });
   const shape = generate(p.seed, p.species);
   const growth = growthOf(p.days);
   c.save();
   c.translate(0, 250);
-  drawTree(c, W, H - 250, { seed: p.seed, species: p.species, growth, count: foliage(shape, growth, p.avoided).count, fruits: p.fruits, knots: p.knots, tulips: p.tulips, reveal: 1 }, shape);
+  drawTree(c, W, H - 250, { seed: p.seed, species: p.species, growth, count: foliage(shape, growth, p.avoided).count, fruits: p.fruits, knots: p.knots, tulips: p.tulips, season: sky.season, reveal: 1 }, shape);
   c.restore();
   c.fillStyle = INK.white;
   c.font = '700 104px "Kufam Variable", sans-serif';

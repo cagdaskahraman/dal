@@ -7,5 +7,5 @@ import { listenInstall } from './state/install';
 listenInstall();
 
 const root = createRoot(document.getElementById('root')!);
-if (import.meta.env.DEV && location.hash === '#galeri') import('./dev-gallery').then(({ Gallery }) => root.render(<Gallery />));
+if (import.meta.env.DEV && ['#galeri', '#gokyuzu'].includes(location.hash)) import('./dev-gallery').then(({ Gallery, Skies }) => root.render(location.hash === '#galeri' ? <Gallery /> : <Skies />));
 else root.render(<App />);

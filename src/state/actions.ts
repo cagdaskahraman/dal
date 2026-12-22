@@ -1,4 +1,4 @@
-import type { AppState, Craving, Goal, Mood, Profile, Slip, Stroke, Trigger } from '../engine/types';
+import type { AppState, Craving, Goal, Letter, Mood, Profile, Slip, Stroke, Trigger } from '../engine/types';
 import { computeStats } from '../engine/stats';
 import { achievements } from '../engine/achievements';
 import { TILE_XP } from '../engine/levels';
@@ -74,6 +74,11 @@ export const removePrice = (from: string): Act => (s) => {
 export const addGoal = (g: Goal): Act => (s) => ({ ...s, goals: [...s.goals, g] });
 export const removeGoal = (id: string): Act => (s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) });
 export const buyGoal = (id: string, now: Date): Act => (s) => ({ ...s, goals: s.goals.map((g) => (g.id === id ? { ...g, boughtAt: now.toISOString() } : g)) });
+
+/** Aynı mektup iki kez eklenmez: bağlantıya yeniden basmak kuşu çoğaltmasın. */
+export const addLetter = (l: Letter): Act => (s) => (s.letters.some((x) => x.id === l.id) ? s : { ...s, letters: [...s.letters, l] });
+export const openLetter = (id: string, now: Date): Act => (s) => ({ ...s, letters: s.letters.map((l) => (l.id === id && !l.openedAt ? { ...l, openedAt: now.toISOString() } : l)) });
+export const removeLetter = (id: string): Act => (s) => ({ ...s, letters: s.letters.filter((l) => l.id !== id) });
 
 export const markSeen = (ids: string[]): Act => (s) => ({ ...s, seen: [...new Set([...s.seen, ...ids])] });
 

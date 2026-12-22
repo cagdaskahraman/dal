@@ -7,21 +7,31 @@ import { money, num } from '../engine/format';
 import { DrawPad } from '../tiles/DrawPad';
 import { Icon } from '../ui/kit';
 import { uid, update } from '../state/store';
-import { endCraving } from '../state/actions';
+import { endCraving, openLetter } from '../state/actions';
+import { bestTool } from '../engine/insights';
+import { Bird } from '../tree/Bird';
+import { Dizme, newGame } from './Dizme';
+import { Ufle } from './Ufle';
+import { sealedOne } from './Mail';
 
 const TOTAL = 300;
-const FIRST_TOOL: Record<Pattern, Tool> = { gergin: 'nefes', sabahci: 'plan', mola: 'plan', keyif: 'cini', dalgin: 'cini' };
-const TOOL_NAMES: Record<Tool, string> = { cini: 'Çini çiz', nefes: 'Nefes', plan: 'Plan', sebep: 'Sebebim' };
+const FIRST_TOOL: Record<Pattern, Tool> = { gergin: 'nefes', sabahci: 'plan', mola: 'plan', keyif: 'cini', dalgin: 'dizme' };
+export const TOOL_NAMES: Record<Tool, string> = { cini: 'Çini çiz', dizme: 'Karo diz', ufle: 'Üfle', nefes: 'Nefes', plan: 'Plan', sebep: 'Sebebim' };
 
 export function Crisis({ st, onClose, onSmoked }: { st: AppState; onClose: (won: boolean) => void; onSmoked: (t?: Trigger) => void }) {
   const p = st.profile!;
   const [start] = useState(() => Date.now());
   const [left, setLeft] = useState(TOTAL);
-  const [tool, setTool] = useState<Tool>(FIRST_TOOL[persona(p).pattern]);
+  const [tool, setTool] = useState<Tool>(() => bestTool(st)?.tool ?? FIRST_TOOL[persona(p).pattern]);
   const [trigger, setTrigger] = useState<Trigger | undefined>();
   const [intensity, setIntensity] = useState(3);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [ground, setGround] = useState(0);
+  const [game, setGame] = useState(newGame);
+  // Kriz açılırken bekleyen mühürlü mektup; okununca ekranda kalır
+  const [mail] = useState(() => sealedOne(st, new Date())?.id);
+  const letter = st.letters.find((l) => l.id === mail);
+  const others = st.letters.filter((l) => l.openedAt && l.id !== mail).reverse();
   const ref = useRef<HTMLDialogElement>(null);
   const s = computeStats(st, new Date());
 
@@ -65,11 +75,21 @@ export function Crisis({ st, onClose, onSmoked }: { st: AppState; onClose: (won:
       </nav>
 
       <div className="crisis-body">
+        {letter && (letter.openedAt ? (
+          <blockquote className="letter">{letter.text}<cite>{letter.from}</cite></blockquote>
+        ) : (
+          <button type="button" className="mail-bar" onClick={() => update(openLetter(letter.id, new Date()))}>
+            <Bird state="muhurlu" size={52} /><span><b>{letter.from} bu an için bir mektup yazdı</b>Mührü aç</span>
+          </button>
+        ))}
         {tool === 'cini' && <DrawPad strokes={strokes} ground={ground} onChange={(a, b) => { setStrokes(a); setGround(b); }} />}
+        {tool === 'dizme' && <Dizme game={game} set={setGame} />}
+        {tool === 'ufle' && <Ufle st={st} />}
         {tool === 'nefes' && <Breath />}
         {tool === 'sebep' && (
           <div className="reasons">
             {st.letter && <blockquote>{st.letter}<cite>Kendine yazdığın not</cite></blockquote>}
+            {others.slice(0, 3).map((l) => <blockquote key={l.id}>{l.text}<cite>{l.from}</cite></blockquote>)}
             <ul>
               {p.motives.map((m) => <li key={m}><b>{MOTIVES[m].label}</b><span>{MOTIVES[m].line}</span></li>)}
               {!s.prep && s.avoided > 0 && <li><b className="tnum">{num(s.avoided)} dal</b><span>içmeden geldin buraya</span></li>}

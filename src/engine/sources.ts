@@ -20,6 +20,8 @@ export const SOURCES: Record<string, Source> = {
   taylor: { name: 'Taylor ve ark., BMJ 2014', detail: 'Bırakmanın ruh sağlığına etkisi, 26 çalışmanın birleşik analizi', url: 'https://doi.org/10.1136/bmj.g1151' },
   aubin: { name: 'Aubin ve ark., BMJ 2012', detail: 'Bıraktıktan sonra kilo değişimi, 62 çalışmanın birleşik analizi', url: 'https://doi.org/10.1136/bmj.e4439' },
   chaiton: { name: 'Chaiton ve ark., BMJ Open 2016', detail: 'Kalıcı bırakmadan önceki deneme sayısı', url: 'https://doi.org/10.1136/bmjopen-2016-011045' },
+  tetris: { name: 'Skorka-Brown ve ark., Addictive Behaviors 2015', detail: '31 öğrenciyle bir haftalık çalışma: üç dakikalık görsel bulmaca, sigara dahil isteklerin gücünü ortalama 13,9 puan azaltmış', url: 'https://doi.org/10.1016/j.addbeh.2015.07.020' },
+  mcclernon: { name: 'McClernon ve ark., 2004', detail: 'Derin nefesin yoksunluk belirtilerine etkisi, ön çalışma', url: 'https://pubmed.ncbi.nlm.nih.gov/15135559/' },
   hsi: { name: 'Sigara içme ağırlığı ölçeği (HSI)', detail: 'Fagerström testinin iki soruluk kısa biçimi, Alberta Health Services', url: 'https://www.albertahealthservices.ca/assets/info/trp/if-trp-tct-heaviness-of-smoking-index.pdf' },
   alo171: { name: 'ALO 171', detail: 'Sağlık Bakanlığı Sigara Bırakma Danışma Hattı', url: 'https://alo171.saglik.gov.tr/TR-66752/nasil-destek-alabilirim-.html' },
 };

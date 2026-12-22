@@ -29,6 +29,8 @@ export function normalize(raw: unknown): AppState | null {
     slips: arr(r.slips, base.slips), cravings: arr(r.cravings, base.cravings), tiles: arr(r.tiles, base.tiles),
     checkins: arr(r.checkins, base.checkins), goals: arr(r.goals, base.goals), attempts: arr(r.attempts, base.attempts),
     seen: arr(r.seen, base.seen), prep: arr(r.prep, base.prep),
+    letters: arr(r.letters, base.letters).filter((l) => !!l && typeof l.id === 'string' && typeof l.text === 'string'),
+    news: typeof r.news === 'number' ? r.news : 0,
     quests: r.quests && typeof r.quests === 'object' ? r.quests : {},
   };
 }
