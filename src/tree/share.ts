@@ -1,0 +1,40 @@
+import { drawTree, INK } from './draw';
+import { foliage, generate, growthOf } from './generate';
+import type { SceneProps } from './TreeScene';
+import { download } from '../state/ics';
+
+/** Ağacı 1080x1350 görsele çizer. İsim ya da para gibi kişisel bilgi koymaz. */
+export async function shareTree(p: SceneProps, title: string, sub: string): Promise<string> {
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const c = cv.getContext('2d')!;
+  await document.fonts.ready;
+  c.fillStyle = INK.cobalt;
+  c.fillRect(0, 0, W, H);
+  const shape = generate(p.seed, p.species);
+  const growth = growthOf(p.days);
+  c.save();
+  c.translate(0, 250);
+  drawTree(c, W, H - 250, { seed: p.seed, species: p.species, growth, count: foliage(shape, growth, p.avoided).count, fruits: p.fruits, knots: p.knots, tulips: p.tulips, reveal: 1 }, shape);
+  c.restore();
+  c.fillStyle = INK.white;
+  c.font = '700 104px "Kufam Variable", sans-serif';
+  c.fillText(title, 72, 170);
+  c.font = '500 46px "Alegreya Sans", sans-serif';
+  c.fillText(sub, 74, 240);
+  const blob = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/png'));
+  if (!blob) return 'Görsel hazırlanamadı. Ekran görüntüsü alabilirsin.';
+  const file = new File([blob], 'agacim.png', { type: 'image/png' });
+  try {
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      return '';
+    }
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return '';
+  }
+  download('agacim.png', blob);
+  return 'Ağacının görseli indirildi.';
+}
