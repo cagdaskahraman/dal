@@ -10,6 +10,7 @@ import { Wall } from './screens/Wall';
 import { Me } from './screens/Me';
 import { Crisis } from './screens/Crisis';
 import { SlipSheet } from './screens/Slip';
+import { Studio, type Play } from './screens/Studio';
 import { NEWS } from './screens/News';
 import { Celebrate } from './screens/Celebrate';
 import { Onboarding } from './screens/Onboarding';
@@ -53,6 +54,7 @@ function Main({ link, drop }: { link: ReturnType<typeof readLink>; drop: () => v
   const now = useNow(tab === 'agac' || tab === 'para' ? 1000 : 30_000, st);
   const [crisis, setCrisis] = useState(false);
   const [slip, setSlip] = useState<{ trigger?: Trigger } | null>(null);
+  const [studio, setStudio] = useState<Play | null>(null);
   const [toast, setToast] = useState('');
   const [read, setRead] = useState<string | null>(null);
 
@@ -102,14 +104,15 @@ function Main({ link, drop }: { link: ReturnType<typeof readLink>; drop: () => v
         {tab === 'agac' && <Home st={st} now={now} go={go} onSlip={() => setSlip({})} />}
         {tab === 'saglik' && <Health st={st} now={now} />}
         {tab === 'para' && <Money st={st} now={now} />}
-        {tab === 'pano' && <Wall st={st} now={now} onDraw={() => setCrisis(true)} />}
+        {tab === 'pano' && <Wall st={st} now={now} onDraw={() => setCrisis(true)} onPlay={setStudio} />}
         {tab === 'sen' && <Me st={st} now={now} />}
       </main>
       <div className="toast" role="status">{toast && <p>{toast}</p>}</div>
       {crisis && <Crisis st={st} onClose={(won) => { setCrisis(false); if (won) setToast('Bir krizi daha atlattın. Ağacında bir meyve var.'); }} onSmoked={(trigger) => { setCrisis(false); setSlip({ trigger }); }} />}
+      {studio && <Studio st={st} play={studio} onClose={() => setStudio(null)} />}
       {slip && <SlipSheet st={st} trigger={slip.trigger} onClose={() => setSlip(null)} />}
-      {letter && !crisis && !slip && <LetterSheet key={letter.id} l={letter} now={now} onClose={() => setRead(null)} />}
-      {!crisis && !slip && !letter && fresh.length > 0 && <Celebrate key={fresh[0].id} items={fresh} onClose={() => update(markSeen(fresh.map((a) => a.id)))} />}
+      {letter && !crisis && !slip && !studio && <LetterSheet key={letter.id} l={letter} now={now} onClose={() => setRead(null)} />}
+      {!crisis && !slip && !studio && !letter && fresh.length > 0 && <Celebrate key={fresh[0].id} items={fresh} onClose={() => update(markSeen(fresh.map((a) => a.id)))} />}
     </div>
   );
 }

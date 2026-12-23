@@ -12,11 +12,13 @@ import { bestTool } from '../engine/insights';
 import { Bird } from '../tree/Bird';
 import { Dizme, newGame } from './Dizme';
 import { Ufle } from './Ufle';
+import { EbruPad, newTray } from '../tiles/Ebru';
+import { Golge, newShow } from './Golge';
 import { sealedOne } from './Mail';
 
 const TOTAL = 300;
-const FIRST_TOOL: Record<Pattern, Tool> = { gergin: 'nefes', sabahci: 'plan', mola: 'plan', keyif: 'cini', dalgin: 'dizme' };
-export const TOOL_NAMES: Record<Tool, string> = { cini: 'Çini çiz', dizme: 'Karo diz', ufle: 'Üfle', nefes: 'Nefes', plan: 'Plan', sebep: 'Sebebim' };
+const FIRST_TOOL: Record<Pattern, Tool> = { gergin: 'nefes', sabahci: 'plan', mola: 'plan', keyif: 'ebru', dalgin: 'dizme' };
+export const TOOL_NAMES: Record<Tool, string> = { golge: 'Kukla', ebru: 'Ebru', cini: 'Çini', dizme: 'Karo diz', ufle: 'Üfle', nefes: 'Nefes', plan: 'Plan', sebep: 'Sebebim' };
 
 export function Crisis({ st, onClose, onSmoked }: { st: AppState; onClose: (won: boolean) => void; onSmoked: (t?: Trigger) => void }) {
   const p = st.profile!;
@@ -28,6 +30,8 @@ export function Crisis({ st, onClose, onSmoked }: { st: AppState; onClose: (won:
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [ground, setGround] = useState(0);
   const [game, setGame] = useState(newGame);
+  const [tray, setTray] = useState(newTray);
+  const [show, setShow] = useState(() => newShow(st));
   // Kriz açılırken bekleyen mühürlü mektup; okununca ekranda kalır
   const [mail] = useState(() => sealedOne(st, new Date())?.id);
   const letter = st.letters.find((l) => l.id === mail);
@@ -46,7 +50,8 @@ export function Crisis({ st, onClose, onSmoked }: { st: AppState; onClose: (won:
   const finish = (outcome: Craving['outcome']) => {
     const c: Craving = { id: uid(), at: new Date(start).toISOString(), trigger, intensity, outcome, seconds: Math.round((Date.now() - start) / 1000), tool };
     if (outcome === 'gecti') {
-      update(endCraving(c, { strokes, ground }));
+      // İkisi de yapıldıysa elde son duran asılır
+      update(endCraving(c, tray.ops.length && (tool === 'ebru' || !strokes.length) ? { strokes: [], ground: 0, ebru: tray.ops } : { strokes, ground }));
       onClose(true);
     } else {
       update(endCraving(c));
@@ -79,9 +84,11 @@ export function Crisis({ st, onClose, onSmoked }: { st: AppState; onClose: (won:
           <blockquote className="letter">{letter.text}<cite>{letter.from}</cite></blockquote>
         ) : (
           <button type="button" className="mail-bar" onClick={() => update(openLetter(letter.id, new Date()))}>
-            <Bird state="muhurlu" size={52} /><span><b>{letter.from} bu an için bir mektup yazdı</b>Mührü aç</span>
+            <Bird state="muhurlu" size={40} /><span><b>{letter.from} bu an için bir mektup yazdı</b>Mührü aç</span>
           </button>
         ))}
+        {tool === 'golge' && <Golge st={st} show={show} set={setShow} />}
+        {tool === 'ebru' && <EbruPad tray={tray} onChange={setTray} />}
         {tool === 'cini' && <DrawPad strokes={strokes} ground={ground} onChange={(a, b) => { setStrokes(a); setGround(b); }} />}
         {tool === 'dizme' && <Dizme game={game} set={setGame} />}
         {tool === 'ufle' && <Ufle st={st} />}

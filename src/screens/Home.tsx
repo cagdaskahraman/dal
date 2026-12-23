@@ -15,6 +15,8 @@ import { clock, date, duration, money, num } from '../engine/format';
 import { DAY, dayKey } from '../engine/time';
 import { TreeScene } from '../tree/TreeScene';
 import { sceneOf } from '../tree/useScene';
+import { tell } from '../engine/hikaye';
+import { moonPhase } from '../engine/sky';
 import { ahead } from '../engine/travel';
 import { HOME_TRIP, TravelPanel, type Trip } from './Travel';
 import { Weather } from './Weather';
@@ -46,6 +48,7 @@ export function Home({ st, now, go, onSlip }: { st: AppState; now: Date; go: (t:
     ? { ...scene, avoided: 0, fruits: 0, tulips: 0, stars: 0, clouds: scene.cloudTotal, at: then, label: 'İçmeye devam etseydin: duman altında yapraksız bir ağaç.' }
     : { ...sceneOf(st, then).scene, label: `${ahead(trip.days)} ağacın.` };
   const flock = birds(st, now).map((l) => ({ id: l.id, from: l.from, state: letterState(l, now) }));
+  const [touched, setTouched] = useState(false);
   const [mail, setMail] = useState(false);
   const [read, setRead] = useState<string | null>(null);
   const reading = st.letters.find((l) => l.id === read);
@@ -78,7 +81,8 @@ export function Home({ st, now, go, onSlip }: { st: AppState; now: Date; go: (t:
   return (
     <div className="home">
       <section className="hero" aria-label="Ağacın">
-        <div className="hero-scene" data-other={(away && trip.other) || undefined}><TreeScene {...view} room={0.64} birds={away ? [] : flock} onBird={setRead} /></div>
+        <div className="hero-scene" data-other={(away && trip.other) || undefined}><TreeScene {...view} room={0.64} birds={away ? [] : flock} onBird={setRead}
+          tell={(h) => (away ? null : tell(st, now, h, { name: unit, size: unitSize }, moonPhase(now)))} onTouch={() => setTouched(true)} /></div>
         {playing && <div className="notes" aria-hidden="true">{notes.map((n) => <i key={n.id} style={{ left: `${n.x}%`, top: `${n.y}%` }} />)}</div>}
         <div className="hero-top">
           <p className="hello">{away ? date(then) : greeting(st, now)}</p>
@@ -96,6 +100,7 @@ export function Home({ st, now, go, onSlip }: { st: AppState; now: Date; go: (t:
             <>
               <h1 className="big">{e.main}</h1>
               <p className="hero-sub tnum">{e.sub}</p>
+              {!touched && s.days >= 1 && <p className="hero-hint">Ağacına dokun.<br />Dalını çek, bırak.</p>}
             </>
           )}
         </div>
@@ -212,6 +217,7 @@ export function Home({ st, now, go, onSlip }: { st: AppState; now: Date; go: (t:
             <div><dt>{scene.clouds} duman</dt><dd>İlk yılın kalan eşikleri. Her eşikte bir duman dağılır, birinci yılda gök açılır.</dd></div>
             <div><dt>{scene.knots} budak</dt><dd>Kaçamakların izi. Ağaç budağın çevresinden büyümeye devam eder.</dd></div>
             <div><dt>{scene.stars} yıldız</dt><dd>Hiç içmeden biten günlerin. Gece olunca göğünde parlar.</dd></div>
+            <div><dt>Dokun</dt><dd>Her çiçek, meyve, lale ve yıldız dokununca hangi günden kaldığını söyler. Dalları çekebilir, laleleri çalabilirsin.</dd></div>
             <div><dt>Gökyüzü</dt><dd>Güneş, ay ve mevsim o anki saate göre değişir. Kışın kar yağar, baharda çiçek uçuşur.</dd></div>
           </dl>
         </Sheet>

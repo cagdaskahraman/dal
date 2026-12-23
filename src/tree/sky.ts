@@ -82,7 +82,31 @@ function moon(c: Ctx, x: number, y: number, s: number, phase: number) {
   c.restore();
 }
 
-export function drawSky(c: Ctx, w: number, h: number, sky: Sky, o: { seed: number; stars: number; hour: number }) {
+export interface SkyOpts { seed: number; stars: number; hour: number }
+
+/** Güneş ya da ayın yeri ve yıldızlar. Çizim de dokunma da buradan okur. */
+export function skyMap(w: number, h: number, sky: Sky, o: SkyOpts) {
+  const size = Math.max(17, Math.min(w, h) * 0.058);
+  const night = sky.tone === 'gece';
+  // Güneş öğlene doğru yükselir
+  const u = Math.min(1, Math.max(0, (o.hour - sky.sunrise) / (sky.sunset - sky.sunrise)));
+  const orb = { x: w * 0.83, y: h * (night ? 0.27 : 0.6 - 0.32 * Math.sin(Math.PI * u)), size };
+  const stars: { x: number; y: number; k: number; i: number }[] = [];
+  if (night) {
+    const q = rng(o.seed ^ 0x9e11);
+    for (let i = 0; i < Math.min(o.stars, 120); i++) {
+      const sx = q(), sy = q(), k = q();
+      // Üstteki yazının ve ayın üstüne yıldız gelmesin
+      const top = sx < 0.72 ? 0.3 : 0.2;
+      const yy = top + sy * (0.8 - top);
+      if (Math.hypot((sx - 0.83) * w, (yy - 0.27) * h) < size * 1.7) continue;
+      stars.push({ x: sx * w, y: yy * h, k, i });
+    }
+  }
+  return { night, orb, stars };
+}
+
+export function drawSky(c: Ctx, w: number, h: number, sky: Sky, o: SkyOpts) {
   const b = BANDS[sky.tone];
   c.fillStyle = b[0];
   c.fillRect(0, 0, w, h);
@@ -91,25 +115,13 @@ export function drawSky(c: Ctx, w: number, h: number, sky: Sky, o: { seed: numbe
   scallop(c, w, h * 0.65, h, r, r, b[2]);
   scallop(c, w, h * 0.785, h, r, 0, b[3]);
 
-  const size = Math.max(17, Math.min(w, h) * 0.058);
-  const x = w * 0.83;
-  if (sky.tone === 'gece') {
-    const q = rng(o.seed ^ 0x9e11);
-    for (let i = 0; i < Math.min(o.stars, 120); i++) {
-      const sx = q(), sy = q(), k = q();
-      // Üstteki yazının ve ayın üstüne yıldız gelmesin
-      const top = sx < 0.72 ? 0.3 : 0.2;
-      const yy = top + sy * (0.8 - top);
-      if (Math.hypot((sx - 0.83) * w, (yy - 0.27) * h) < size * 1.7) continue;
-      c.fillStyle = k > 0.8 ? INK.turqLight : INK.white;
-      star(c, sx * w, yy * h, Math.max(2.2, size * (0.09 + k * 0.1)));
-    }
-    moon(c, x, h * 0.27, size, sky.moon);
-  } else {
-    // Güneş öğlene doğru yükselir
-    const u = Math.min(1, Math.max(0, (o.hour - sky.sunrise) / (sky.sunset - sky.sunrise)));
-    sun(c, x, h * (0.6 - 0.32 * Math.sin(Math.PI * u)), size * 0.95);
+  const { night, orb, stars } = skyMap(w, h, sky, o);
+  for (const t of stars) {
+    c.fillStyle = t.k > 0.8 ? INK.turqLight : INK.white;
+    star(c, t.x, t.y, Math.max(2.2, orb.size * (0.09 + t.k * 0.1)));
   }
+  if (night) moon(c, orb.x, orb.y, orb.size, sky.moon);
+  else sun(c, orb.x, orb.y, orb.size * 0.95);
 }
 
 /** Mevsimin yere bıraktığı iz. Ağacın toprağı çizildikten sonra çağrılır. */

@@ -2,6 +2,7 @@ import { useId } from 'react';
 import type { Family } from '../engine/achievements';
 import type { Stroke, Tile } from '../engine/types';
 import { hash } from '../engine/rng';
+import { EbruArt } from './Ebru';
 
 const C = { co: '#1c3fa3', de: '#10246b', wh: '#fbfdfc', tu: '#2fb1ae', tl: '#8fdcd3', cr: '#e2452f', em: '#1d8a63' };
 
@@ -170,6 +171,7 @@ export function StrokeArt({ strokes, ground }: { strokes: Stroke[]; ground: numb
 }
 
 export function DrawnTile({ tile, label }: { tile: Tile; label?: string }) {
+  if (tile.ebru) return <EbruArt id={tile.id} ops={tile.ebru} label={label} />;
   return (
     <svg viewBox="-1000 -1000 2000 2000" className="tile" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <StrokeArt strokes={tile.strokes} ground={tile.ground} />

@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { AppState } from '../engine/types';
 import { emptyState } from '../engine/defaults';
+import { cleanOps } from '../engine/ebru';
 
 const KEY = 'dal.v1';
 let storageOk = true;
@@ -26,7 +27,7 @@ export function normalize(raw: unknown): AppState | null {
     version: 1,
     profile,
     letter: typeof r.letter === 'string' ? r.letter : '',
-    slips: arr(r.slips, base.slips), cravings: arr(r.cravings, base.cravings), tiles: arr(r.tiles, base.tiles),
+    slips: arr(r.slips, base.slips), cravings: arr(r.cravings, base.cravings), tiles: arr(r.tiles, base.tiles).map((t) => (t?.ebru ? { ...t, ebru: cleanOps(t.ebru) } : t)),
     checkins: arr(r.checkins, base.checkins), goals: arr(r.goals, base.goals), attempts: arr(r.attempts, base.attempts),
     seen: arr(r.seen, base.seen), prep: arr(r.prep, base.prep),
     letters: arr(r.letters, base.letters).filter((l) => !!l && typeof l.id === 'string' && typeof l.text === 'string'),

@@ -44,6 +44,8 @@ export const CARDS: Card[] = [
     body: 'Nikotin bandı, sakızı ya da başka bir ilaca başlamadan önce mutlaka doktoruna ya da ebene danış.' },
   { id: 'bulmaca', title: 'Göz ve el meşgulken istek zayıflıyor', sources: ['tetris'], fit: (_, s) => (s.prep || s.days < 60 ? 5 : 1),
     body: 'Küçük bir çalışmada üç dakikalık görsel bulmaca, sigara da dahil isteklerin gücünü ortalama 14 puan düşürmüş. Kriz ekranındaki Karo diz bu yüzden var.' },
+  { id: 'icmem', title: '“İçemem” değil, “içmem”', sources: ['patrick'], fit: (_, s) => (s.prep || s.days < 90 ? 6 : 2),
+    body: 'Bir araştırmada ayartmaya “yapmam” diyenler, “yapamam” diyenlerden daha iyi dayanmış. Deneyler yiyecek ve spor üzerineydi. Gölge oyununda bu sözün provasını yapabilirsin.' },
   { id: 'nefes', title: 'Derin nefes yoksunluğa iyi geliyor', sources: ['mcclernon'], fit: (p, s) => (s.days < 30 ? (p.triggers.includes('stres') ? 6 : 4) : 1),
     body: 'Bir ön çalışmada düzenli aralıklarla derin nefes almak, sigarasız geçen ilk saatlerdeki yoksunluk belirtilerini hafifletmiş. Üfle aracıyla dene.' },
   { id: 'esik28', title: '28 gün neden önemli?', sources: ['nhs'], fit: (_, s) => (between(s, 10, 28) ? 7 : 0),

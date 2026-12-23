@@ -35,6 +35,9 @@ export interface Branch {
   /** Doğum anı, 0-1 büyüme ölçeğinde */
   t: number;
   depth: number;
+  /** Çıktığı dal (-1: gövde) ve o dal üstündeki yeri, 0-1. Üst dal eğilince alt dal da taşınır. */
+  parent: number;
+  u: number;
 }
 
 export interface Slot {
@@ -44,6 +47,8 @@ export interface Slot {
   t: number;
   k: number;
   branch: number;
+  /** Dal boyunca yeri, 0-1 */
+  u: number;
 }
 
 export interface TreeShape {
@@ -98,26 +103,27 @@ export function generate(seed: number, species: Species): TreeShape {
       const u = from + (1 - from) * ((i + 0.6) / n);
       const [x, y, a] = at(b.pts, Math.min(1, u));
       const side = i % 2 ? 1 : -1;
-      slots.push({ x, y, a: a + side * (0.7 + r() * 0.5), t: b.t + 0.02 + u * 0.07 + r() * spread, k: r(), branch: bi });
+      slots.push({ x, y, a: a + side * (0.7 + r() * 0.5), t: b.t + 0.02 + u * 0.07 + r() * spread, k: r(), branch: bi, u: Math.min(1, u) });
     }
   };
 
   const trunk = walk(0, 0, j(0.05), S.trunk, S.bend, 0.25, 10);
-  branches.push({ pts: trunk.pts, w: 0.056, t: 0, depth: 0 });
+  branches.push({ pts: trunk.pts, w: 0.056, t: 0, depth: 0, parent: -1, u: 0 });
   addSlots(0, 9, 0.4, 0.02);
   for (const sl of slots) sl.t = 0.005 + (1 - (sl.y / trunk.pts[10][1])) * 0.09;
 
   for (let i = 0; i < S.primary; i++) {
     const u = S.start + (1 - S.start) * ((i + 0.5) / S.primary);
     const side = i % 2 ? 1 : -1;
-    const [x, y, a] = at(trunk.pts, Math.min(0.99, Math.max(0.1, u + j(species === 'servi' ? 0.012 : 0.045))));
+    const from = Math.min(0.99, Math.max(0.1, u + j(species === 'servi' ? 0.012 : 0.045)));
+    const [x, y, a] = at(trunk.pts, from);
     // Üst dallar önce belirir: fidanın ucu her zaman canlı durur
     const order = (1 - u) * 0.5 + r() * 0.16;
     const t1 = 0.02 + order * 0.74;
     const L = S.len(u) * (0.72 + r() * 0.5);
     const p1 = walk(x, y, a + side * S.angle * (0.7 + r() * 0.55) * (1 - 0.35 * Math.max(0, u - 0.6)), L, S.curl, S.lift, 8);
     const b1 = branches.length;
-    branches.push({ pts: p1.pts, w: 0.027 * (0.6 + 0.6 * (1 - u)) * (species === 'servi' ? 0.6 : 1), t: t1, depth: 1 });
+    branches.push({ pts: p1.pts, w: 0.027 * (0.6 + 0.6 * (1 - u)) * (species === 'servi' ? 0.6 : 1), t: t1, depth: 1, parent: 0, u: from });
     addSlots(b1, species === 'servi' ? 7 : 6, 0.25, 0.1);
 
     for (let k = 0; k < S.secondary; k++) {
@@ -128,14 +134,14 @@ export function generate(seed: number, species: Species): TreeShape {
       const L2 = L * (0.5 - 0.22 * v) * (0.8 + r() * 0.5);
       const p2 = walk(x2, y2, a2 + s2 * S.angle * 0.85, L2, S.curl * 0.9, S.lift, 6);
       const b2 = branches.length;
-      branches.push({ pts: p2.pts, w: 0.011, t: t2, depth: 2 });
+      branches.push({ pts: p2.pts, w: 0.011, t: t2, depth: 2, parent: b1, u: v });
       addSlots(b2, species === 'servi' ? 4 : 5, 0.2, 0.12);
       if (species !== 'servi' && L2 > 0.1) {
         for (let m = 0; m < 2; m++) {
           const [x3, y3, a3] = at(p2.pts, 0.45 + m * 0.3);
           const p3 = walk(x3, y3, a3 + (m ? 1 : -1) * S.angle * 0.8, L2 * 0.42, S.curl * 0.8, S.lift, 5);
           const b3 = branches.length;
-          branches.push({ pts: p3.pts, w: 0.006, t: Math.min(0.92, t2 + 0.06 + r() * 0.2), depth: 3 });
+          branches.push({ pts: p3.pts, w: 0.006, t: Math.min(0.92, t2 + 0.06 + r() * 0.2), depth: 3, parent: b2, u: 0.45 + m * 0.3 });
           addSlots(b3, 3, 0.35, 0.08);
         }
       }

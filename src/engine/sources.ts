@@ -22,6 +22,7 @@ export const SOURCES: Record<string, Source> = {
   chaiton: { name: 'Chaiton ve ark., BMJ Open 2016', detail: 'Kalıcı bırakmadan önceki deneme sayısı', url: 'https://doi.org/10.1136/bmjopen-2016-011045' },
   tetris: { name: 'Skorka-Brown ve ark., Addictive Behaviors 2015', detail: '31 öğrenciyle bir haftalık çalışma: üç dakikalık görsel bulmaca, sigara dahil isteklerin gücünü ortalama 13,9 puan azaltmış', url: 'https://doi.org/10.1016/j.addbeh.2015.07.020' },
   mcclernon: { name: 'McClernon ve ark., 2004', detail: 'Derin nefesin yoksunluk belirtilerine etkisi, ön çalışma', url: 'https://pubmed.ncbi.nlm.nih.gov/15135559/' },
+  patrick: { name: 'Patrick ve Hagtvedt, Journal of Consumer Research 2012', detail: '“Yapmam” diyenler ayartmaya “yapamam” diyenlerden daha iyi dayanmış. Deneyler yiyecek ve spor üzerine, sigara denenmemiş', url: 'https://doi.org/10.1086/663212' },
   hsi: { name: 'Sigara içme ağırlığı ölçeği (HSI)', detail: 'Fagerström testinin iki soruluk kısa biçimi, Alberta Health Services', url: 'https://www.albertahealthservices.ca/assets/info/trp/if-trp-tct-heaviness-of-smoking-index.pdf' },
   alo171: { name: 'ALO 171', detail: 'Sağlık Bakanlığı Sigara Bırakma Danışma Hattı', url: 'https://alo171.saglik.gov.tr/TR-66752/nasil-destek-alabilirim-.html' },
 };

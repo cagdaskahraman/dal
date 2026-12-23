@@ -27,9 +27,14 @@ export async function shareTree(p: SceneProps, title: string, sub: string): Prom
   c.fillText(title, 72, 170);
   c.font = '500 46px "Alegreya Sans", sans-serif';
   c.fillText(sub, 74, 240);
-  const blob = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/png'));
+  return shareImage(new Promise<Blob | null>((r) => cv.toBlob(r, 'image/png')), 'agacim.png', 'Ağacının görseli indirildi.');
+}
+
+/** Telefonda paylaşım menüsünü açar, olmazsa indirir. Kullanıcıya söylenecek cümleyi döner. */
+export async function shareImage(img: Promise<Blob | null>, name: string, saved: string): Promise<string> {
+  const blob = await img;
   if (!blob) return 'Görsel hazırlanamadı. Ekran görüntüsü alabilirsin.';
-  const file = new File([blob], 'agacim.png', { type: 'image/png' });
+  const file = new File([blob], name, { type: 'image/png' });
   try {
     if (navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] });
@@ -38,6 +43,6 @@ export async function shareTree(p: SceneProps, title: string, sub: string): Prom
   } catch (e) {
     if ((e as Error).name === 'AbortError') return '';
   }
-  download('agacim.png', blob);
-  return 'Ağacının görseli indirildi.';
+  download(name, blob);
+  return saved;
 }

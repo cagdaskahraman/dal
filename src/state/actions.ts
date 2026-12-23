@@ -1,4 +1,5 @@
-import type { AppState, Craving, Goal, Letter, Mood, Profile, Slip, Stroke, Trigger } from '../engine/types';
+import type { Op } from '../engine/ebru';
+import type { AppState, Craving, Goal, Letter, Mood, Profile, Slip, Stroke, Tile, Trigger } from '../engine/types';
 import { computeStats } from '../engine/stats';
 import { achievements } from '../engine/achievements';
 import { TILE_XP } from '../engine/levels';
@@ -49,12 +50,14 @@ export const restart = (at: Date, now: Date): Act => (s) => {
   };
 };
 
-export const endCraving = (c: Craving, art?: { strokes: Stroke[]; ground: number }): Act => (s) => {
-  if (!art?.strokes.length || c.outcome !== 'gecti') return { ...s, cravings: [...s.cravings, c] };
+export const endCraving = (c: Craving, art?: { strokes: Stroke[]; ground: number; ebru?: Op[] }): Act => (s) => {
+  if (!(art?.strokes.length || art?.ebru?.length) || c.outcome !== 'gecti') return { ...s, cravings: [...s.cravings, c] };
   const tileId = `t-${c.id}`;
   return { ...s, cravings: [...s.cravings, { ...c, tileId }], tiles: [...s.tiles, { id: tileId, at: c.at, ...art }] };
 };
 
+/** Atölyede yapılan karo: krize bağlı değildir */
+export const addTile = (t: Tile): Act => (s) => ({ ...s, tiles: [...s.tiles, t] });
 export const removeTile = (id: string): Act => (s) => ({ ...s, tiles: s.tiles.filter((t) => t.id !== id) });
 
 export const addPrice = (price: number, from: Date): Act => (s) => {

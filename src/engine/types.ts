@@ -1,3 +1,5 @@
+import type { Op } from './ebru';
+
 export type Sex = 'kadin' | 'erkek' | 'belirtilmedi';
 export type Product = 'paket' | 'sarma';
 export type FirstCig = 'lt5' | '6-30' | '31-60' | 'gt60';
@@ -43,7 +45,7 @@ export interface Slip {
   trigger?: Trigger;
 }
 
-export type Tool = 'cini' | 'dizme' | 'nefes' | 'ufle' | 'sebep' | 'plan';
+export type Tool = 'golge' | 'ebru' | 'cini' | 'dizme' | 'nefes' | 'ufle' | 'sebep' | 'plan';
 
 export interface Craving {
   id: string;
@@ -68,6 +70,8 @@ export interface Tile {
   at: string;
   strokes: Stroke[];
   ground: number;
+  /** Ebruysa teknedeki hareketler; o zaman `strokes` boştur */
+  ebru?: Op[];
 }
 
 export type Mood = 1 | 2 | 3 | 4 | 5;
